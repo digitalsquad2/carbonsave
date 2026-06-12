@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+/* ── Green Mobility design tokens ───────────────────────────────
+   Ported from the Claude Design "Green Mobility" handoff.
+   Light theme baked into :root; .gm-dark flips to the dark palette. */
+:root {
+  /* accent (lime) */
+  --gm-accent: #C6F24E;
+  --gm-accent-ink: #173A1C;
+  --gm-accent-glow: rgba(198, 242, 78, 0.55);
+
+  /* radii */
+  --gm-r-xl: 34px;
+  --gm-r-lg: 26px;
+  --gm-r-md: 20px;
+  --gm-r-sm: 14px;
+
+  /* transport mode colours */
+  --gm-walk: #2FB573;
+  --gm-bike: #13B2BC;
+  --gm-bus: #F2A93B;
+  --gm-train: #5B8DEF;
+  --gm-car: #EF6B5B;
+  --gm-moto: #A176EF;
+
+  /* light surface palette */
+  --gm-bg: #F4F1E8;
+  --gm-bg-2: #ECE7D8;
+  --gm-surface: #FFFFFF;
+  --gm-surface-2: #F6F3EA;
+  --gm-forest: #0F3D2A;
+  --gm-forest-2: #15512F;
+  --gm-green: #1E7A4D;
+  --gm-ink: #15231C;
+  --gm-muted: #6E7C72;
+  --gm-faint: #9AA69D;
+  --gm-line: rgba(15, 61, 42, 0.10);
+  --gm-line-2: rgba(15, 61, 42, 0.06);
+  --gm-on-forest: #F2F8F0;
+  --gm-on-forest-mut: rgba(242, 248, 240, 0.62);
+  --gm-shadow: 0 12px 30px -12px rgba(15, 61, 42, 0.22);
+  --gm-shadow-sm: 0 4px 14px -6px rgba(15, 61, 42, 0.18);
+  --gm-flame: #FF8A3D;
+}
+
+.gm-dark {
+  --gm-bg: #0B1611;
+  --gm-bg-2: #0F1E16;
+  --gm-surface: #15271C;
+  --gm-surface-2: #1B3022;
+  --gm-forest: #10402C;
+  --gm-forest-2: #19542F;
+  --gm-green: #3BB873;
+  --gm-ink: #EAF4EC;
+  --gm-muted: #9DB3A4;
+  --gm-faint: #6B8273;
+  --gm-line: rgba(234, 244, 236, 0.12);
+  --gm-line-2: rgba(234, 244, 236, 0.07);
+  --gm-on-forest: #F2F8F0;
+  --gm-on-forest-mut: rgba(242, 248, 240, 0.66);
+  --gm-shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.6);
+  --gm-shadow-sm: 0 6px 18px -8px rgba(0, 0, 0, 0.5);
+  --gm-flame: #FF9D4D;
+}
+
+@theme inline {
+  --font-display: var(--font-bricolage);
+  --font-sans: var(--font-jakarta);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--gm-bg);
+  color: var(--gm-ink);
+  font-family: var(--font-jakarta), "Plus Jakarta Sans", -apple-system, sans-serif;
+}
+
+::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+/* ── Animations ───────────────────────────────────────────────── */
+@keyframes gm-confetti {
+  0%   { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0; }
+}
+@keyframes gm-fade { from { opacity: 0.4; } to { opacity: 1; } }
+@keyframes gm-pop {
+  0%   { transform: scale(0.9); }
+  60%  { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+@keyframes gm-bob {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50%      { transform: translateY(-8px) rotate(2deg); }
+}
+@keyframes gm-grow { from { transform: scaleY(0.4); opacity: 0.4; } to { transform: scaleY(1); opacity: 1; } }
+@keyframes gm-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50%      { transform: scale(0.6); opacity: 0.6; }
+}
+@keyframes gm-route { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@keyframes gm-spark {
+  0%   { transform: rotate(var(--a)) translateY(0); opacity: 1; }
+  100% { transform: rotate(var(--a)) translateY(-18px); opacity: 0; }
+}
+@keyframes gm-shine {
+  0%, 100% { transform: translateX(-120%); }
+  50%      { transform: translateX(120%); }
+}
+@keyframes gm-screen {
+  from { transform: translateY(10px); opacity: 0.6; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+@keyframes gm-fab {
+  from { transform: scale(0.5) rotate(-30deg); }
+  to   { transform: scale(1) rotate(0deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; }
+}
