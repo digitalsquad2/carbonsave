@@ -24,11 +24,9 @@ function fmtTime(totalSec: number): string {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
 }
 
-const speeds: Record<Mode, number> = { walk: 5, bicycle: 18, bus: 24, train: 46, car: 38, motorcycle: 32 }
-
 export default function TripPage() {
   const router = useRouter()
-  const { tracking, mode, distance, seconds, points, current, error, setMode, start, stop, locate } = useTripTracker()
+  const { tracking, mode, distance, seconds, speed, points, current, error, setMode, start, stop, locate } = useTripTracker()
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [celebrate, setCelebrate] = useState<CelebrateData | null>(null)
@@ -40,7 +38,7 @@ export default function TripPage() {
   }, [])
 
   const meta = MODE_META[mode]
-  const liveSpeed = tracking ? speeds[mode] : 0
+  const liveSpeed = tracking ? speed : 0
 
   async function finishTrip() {
     const trip = stop()

@@ -20,6 +20,7 @@ interface TripState {
   mode: Mode
   distance: number
   seconds: number
+  speed: number        // km/h, live from GPS
   points: LatLng[]
   current: LatLng | null
   error: string | null
@@ -32,6 +33,7 @@ interface TripContextValue extends TripState {
   reset: () => void
   locate: () => void
 }
+
 
 const TripContext = createContext<TripContextValue | null>(null)
 
@@ -46,6 +48,7 @@ export function TripTrackingProvider({ children }: { children: ReactNode }) {
   const [tracking, setTracking] = useState(false)
   const [distance, setDistance] = useState(0)
   const [seconds, setSeconds] = useState(0)
+  const [speed, setSpeed] = useState(0)
   const [points, setPoints] = useState<LatLng[]>([])
   const [current, setCurrent] = useState<LatLng | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -87,6 +90,10 @@ export function TripTrackingProvider({ children }: { children: ReactNode }) {
       (pos) => {
         const p: LatLng = { lat: pos.coords.latitude, lng: pos.coords.longitude }
         setCurrent(p)
+        // Use GPS speed when available (m/s → km/h), otherwise leave as-is
+        if (pos.coords.speed !== null && pos.coords.speed >= 0) {
+          setSpeed(Math.round(pos.coords.speed * 3.6))
+        }
         if (lastPoint.current) {
           const d = distanceKm(lastPoint.current, p)
           if (d > 0.005) {
@@ -113,6 +120,7 @@ export function TripTrackingProvider({ children }: { children: ReactNode }) {
       ticker.current = null
     }
     setTracking(false)
+    setSpeed(0)
     return { mode, distance, points, startedAt: startedAt.current, seconds }
   }, [mode, distance, points, seconds])
 
@@ -149,7 +157,7 @@ export function TripTrackingProvider({ children }: { children: ReactNode }) {
 
   return (
     <TripContext.Provider
-      value={{ tracking, mode, distance, seconds, points, current, error, setMode, start, stop, reset, locate }}
+      value={{ tracking, mode, distance, seconds, speed, points, current, error, setMode, start, stop, reset, locate }}
     >
       {children}
     </TripContext.Provider>

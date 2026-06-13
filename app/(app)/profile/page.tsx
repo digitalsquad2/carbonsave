@@ -32,7 +32,7 @@ export default function ProfilePage() {
   const [profile, setProfile] = useState<Profile | null>(null)
   const [tripCount, setTripCount] = useState(0)
   const [vouchers, setVouchers] = useState<Voucher[]>([])
-  const [counts, setCounts] = useState({ followers: 0, following: 0, pointsSpent: 0 })
+  const [counts, setCounts] = useState({ pointsSpent: 0 })
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [dark, setDark] = useState(false)
@@ -50,15 +50,13 @@ export default function ProfilePage() {
         router.push('/login')
         return
       }
-      const [{ data: p }, tripsRes, followers, following, spent, redemptionsRes] = await Promise.all([
+      const [{ data: p }, tripsRes, spent, redemptionsRes] = await Promise.all([
         supabase
           .from('users')
           .select('username, avatar_url, created_at, total_points, total_co2_saved_kg, streak_days')
           .eq('id', user.id)
           .single(),
         supabase.from('trips').select('*', { count: 'exact', head: true }).eq('user_id', user.id),
-        supabase.from('follows').select('*', { count: 'exact', head: true }).eq('following_id', user.id),
-        supabase.from('follows').select('*', { count: 'exact', head: true }).eq('follower_id', user.id),
         supabase.from('points_ledger').select('amount').eq('user_id', user.id).eq('type', 'redeem'),
         supabase
           .from('redemptions')
@@ -83,7 +81,7 @@ export default function ProfilePage() {
       }))
       setVouchers(mappedVouchers)
       const pointsSpent = (spent.data ?? []).reduce((s, r) => s + Math.abs(r.amount), 0)
-      setCounts({ followers: followers.count ?? 0, following: following.count ?? 0, pointsSpent })
+      setCounts({ pointsSpent })
       setLoading(false)
     }
     load()
@@ -216,7 +214,6 @@ export default function ProfilePage() {
         {/* ── Settings ── */}
         <div style={{ background: 'var(--gm-surface)', borderRadius: 'var(--gm-r-lg)', boxShadow: 'var(--gm-shadow-sm)', border: '1px solid var(--gm-line-2)', overflow: 'hidden', marginTop: 2 }}>
           <SettingRow icon="moon" tint="var(--gm-train)" label="Dark mode" toggle value={dark} onToggle={toggleDark} />
-          <SettingRow icon="users" tint="var(--gm-moto)" label="Followers" detail={`${counts.followers} · ${counts.following} following`} />
           <SettingRow icon="coin" tint="var(--gm-bus)" label="Points spent" detail={counts.pointsSpent.toLocaleString()} last />
         </div>
 
@@ -319,7 +316,7 @@ function SettingRow({
   onToggle,
   last,
 }: {
-  icon: 'moon' | 'users' | 'coin'
+  icon: 'moon' | 'coin'
   tint: string
   label: string
   detail?: string
